@@ -1,4 +1,4 @@
-V8 patches list for Speedometer Optimization
+V8 Speedometer Optimization patch list
 
 | Patch Number | Patch Name | Patch Comment  Patch URL | Optimizing Patch? |
 | ------| ------ | ------------ | ------ |
