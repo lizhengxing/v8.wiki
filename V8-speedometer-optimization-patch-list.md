@@ -11,3 +11,135 @@
 | #32599 | Revert of Provide call counts for constructor calls, surface them as a vector IC. <br> (patchset #4 id:60001 of https://codereview.chromium.org/1476413003/ ) | Reason for revert: <br> Seems to be (mostly) responsible for the most recent Speedometer regression, not 100% sure. Let's see what the bots have to say. <br> https://codereview.chromium.org/1489413006 | Yes |
 | #31086 | [runtime] Share constructor/non-constructor bound function maps. | Properly share both the constructor and the non-constructor maps for bound functions. Previously we had only the non-constructor map shared on the native context, and we had to create a new map for every bound function whose \[\[BoundTargetFunction\]\] is a constructor (in the ES6 sense). <br> This should repair the most recent regression on Speedometer. <br> https://codereview.chromium.org/1379323002 | Yes |
 | #26405 | Reset inlining limits due to overly long compilation times in Speedometer, Dart2JS | <br> https://codereview.chromium.org/900553003 | Yes |
+<br>
+Details: <br>
+
+| #44957  [ic] Handle JSArray::length in CodeStubAssembler::CallGetterIfAccessor. |
+| ------------ |
+
+```cpp
+The Call path is:
+KeyedLoadICGeneric --> GenericPropertyLoad  ---> CallGetterIfAccessor
+
+The original CallGetterIfAccessor method only supported AccessorPair case, this patch added AccessorInfo case which 
+can return JSArray::length property in builtin function directly and doesn't need to call runtime function.
+
+```
+<br>
+
+| #43598 [RuntimeCallStats] Exclude Adwords and Speedometer from Total calculation. |
+| ------------ |
+
+```cpp
+Not an optimization patch.
+```
+<br>
+
+| #42955 Ignore generic IC state count for Ignition->Turbo tier up decision. |
+| ------------ |
+
+```cpp
+Although optimized code with many generic ICs are slowly,  It still faster than Ignition code.
+
+This patch ignored the generic IC state count for optimization decision. So Ignition code will be optimized earlier than
+before.
+
+```
+<br>
+
+| #42323 [turbofan] Add support for (deferred) instance migration. |
+| ------------ |
+
+```cpp
+Original TF code will fall into deoptimization loop if there are migration targets in the map check list.
+The reason is:
+same map check will constantly fail due to not trying instance migration when map check fail.
+
+This patch Added trying instance migration case support when building TF graph for CheckMaps.
+
+For trying instance migration case, When map check failed, TF will call TryMigrateInstance runtime and check the map again
+instead of deoptimizing immediately.
+
+```
+
+<br>
+
+| #41324 Revert of [turbofan] Utilize String comparison feedback. |
+| ------------ |
+
+```cpp
+Original Intention is:
+Make use of the existing String feedback to optimize compare operations in TurboFan.
+
+It seems to regress speedometer on Ignition and doesn't cause any improvements elsewhere. So revert it.
+
+```
+
+<br>
+
+| #37827 [builtins] Object.prototype.toString() as TurboFan stub. |
+| ------------ |
+
+```cpp
+Original ObjectProtoToString builtin is C++ function.
+This patch is: 
+Speedup ObjectProtoToString builtin with TurboFan codestub which is near Assembly code and faster than C++ function.
+
+The reason from Google is:
+It's actually one of the top used builtins, and fairly straightforward to make faster.
+
+```
+<br>
+
+| #35468 Replace DefineIndexedProperty with %CreateDataProperty. |
+| ------------ |
+
+```cpp
+This one of the patches for recover 16.6% regression in blink_perf.css at 382304:382307 bug 
+(https://bugs.chromium.org/p/chromium/issues/detail?id=596825 )
+
+This patch is:
+Replace slow Javascript runtime DefineIndexedProperty with faster C++ runtime %CreateDataProperty.
+
+```
+<br>
+
+| #32599 Revert of Provide call counts for constructor calls, surface them as a vector IC. |
+| ------------ |
+
+```cpp
+Original patch:
+Provide call counts for constructor calls, surface them as a vector IC.
+
+This patch is:
+Added ConstructICStub case alongside CallIC in ICs related code.
+
+But It seems to be (mostly) responsible for the most recent Speedometer regression, not 100% sure. So revert it.
+
+```
+
+<br>
+
+| #31086 [runtime] Share constructor/non-constructor bound function maps. |
+| ------------ |
+
+```cpp
+This patch is:
+When creating Special map for non-constructor bound functions, It also copy the map and set it to constructor bound
+functions.
+So we needn't create a new map for every bound function whose [[BoundTargetFunction]] is a constructor (in the ES6 sense).
+
+```
+
+<br>
+
+| #26405 Reset inlining limits due to overly long compilation times in Speedometer, Dart2JS. |
+| ------------ |
+
+```cpp
+This patch is:
+Reduce inlining limits due to overly long compilation times in Speedometer, Dart2JS. It also added always inlining of 
+small methods, which slightly mitigates the performance loss on raytrace.
+
+This patch was only for Crankshaft.
+```
