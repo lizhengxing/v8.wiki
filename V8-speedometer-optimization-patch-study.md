@@ -1,3 +1,5 @@
+# Patch lists: 
+<br>
 
 | Patch Number | Patch Name | Patch Comment  Patch URL | Optimizing Patch? |
 | ------| ------ | ------------ | ------ |
@@ -12,7 +14,9 @@
 | #31086 | [runtime] Share constructor/non-constructor bound function maps. | Properly share both the constructor and the non-constructor maps for bound functions. Previously we had only the non-constructor map shared on the native context, and we had to create a new map for every bound function whose \[\[BoundTargetFunction\]\] is a constructor (in the ES6 sense). <br> This should repair the most recent regression on Speedometer. <br> https://codereview.chromium.org/1379323002 | Yes |
 | #26405 | Reset inlining limits due to overly long compilation times in Speedometer, Dart2JS | <br> https://codereview.chromium.org/900553003 | Yes |
 <br>
-Details: <br>
+
+# Details: 
+<br>
 
 | #44957  [ic] Handle JSArray::length in CodeStubAssembler::CallGetterIfAccessor. |
 | ------------ |
@@ -145,7 +149,9 @@ This patch was only for Crankshaft.
 ```
 
 <br>
-What we learned: <br>
+
+# What we learned: 
+<br>
 
 |  |  |
 | ------| ------ |
