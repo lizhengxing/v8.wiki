@@ -143,3 +143,12 @@ small methods, which slightly mitigates the performance loss on raytrace.
 
 This patch was only for Crankshaft.
 ```
+
+<br>
+What we learned: <br>
+
+|  |  |
+| ------| ------ |
+|1.| Try to optimize the Javascript function as soon as possible.|
+|2.| Top used builtins and runtime function should be converted to TurboFan codestub if possible.|
+|3.| Handle more special cases in Jitted code and try not to call the runtime if possible.|
