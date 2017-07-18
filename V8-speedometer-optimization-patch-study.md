@@ -43,7 +43,7 @@ Not an optimization patch.
 | ------------ |
 
 ```cpp
-Although optimized code with many generic ICs are slowly,  It still faster than Ignition code.
+Although optimized code with many generic ICs is slow,  It still faster than Ignition code.
 
 This patch ignored the generic IC state count for optimization decision. So Ignition code will be optimized earlier than
 before.
